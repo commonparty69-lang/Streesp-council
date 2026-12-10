@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบสภานักเรียนโรงเรียนสตรีสมุทรปราการ | Streesmutprakan School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --teal-900: #003839;
+      --teal-800: #005254;
+      --teal-700: #006D70;
+      --teal-100: #E4F3F3;
+      --teal-050: #F3FAFA;
+      --gold: #D4AF37;
+      --white: #FFFFFF;
+      --surface: #F6F9F9;
+      --ink-900: #102A2C;
+      --ink-600: #4B6568;
+      --line: #DCE7E8;
+      --danger: #D92D20;
+      --success: #067647;
+      --amber: #B54708;
+      --shadow-sm: 0 4px 14px rgba(0, 56, 57, 0.06);
+      --shadow-md: 0 12px 28px rgba(0, 56, 57, 0.12);
+      --shadow-lg: 0 24px 50px rgba(0, 40, 41, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: rgba(0, 109, 112, 0.15);
+    }
+
+    body {
+      background: var(--surface);
+      color: var(--ink-900);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    /* ป๊อปอัพแจ้งเตือนเมื่อทำงานเสร็จ พื้นหลังสีเขียวน้ำทะเลเข้ม */
+    .teal-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translate(-50%, -150%);
+      background: linear-gradient(135deg, var(--teal-900), var(--teal-700));
+      color: var(--white);
+      padding: 0.95rem 1.6rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      max-width: 92vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .teal-toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .teal-toast i {
+      color: #86EFAC;
+      font-size: 1.25rem;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      background: rgba(0, 56, 57, 0.96);
+      backdrop-filter: blur(10px);
+      color: var(--white);
+      padding: 0.9rem 5%;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 40, 41, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--white);
+      color: var(--teal-800);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #B8E2E3;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.62rem 1.15rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-white {
+      background: var(--white);
+      color: var(--teal-800);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-white:hover {
+      background: var(--teal-100);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-800), var(--teal-700));
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(0, 82, 84, 0.22);
+    }
+
+    .btn-teal:hover {
+      background: linear-gradient(135deg, var(--teal-900), var(--teal-800));
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-teal {
+      background: var(--white);
+      color: var(--teal-800);
+      border: 1.5px solid var(--teal-700);
+    }
+
+    .btn-outline-teal:hover {
+      background: var(--teal-050);
+    }
+
+    .btn-soft {
+      background: #E8EEF0;
+      color: var(--ink-900);
+    }
+
+    .btn-soft:hover {
+      background: #D8E2E5;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    .btn-danger:hover {
+      background: #B42318;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .btn-back {
+      margin-bottom: 1.1rem;
+    }
+
+    /* Main Layout */
+    .container {
+      flex: 1;
+      width: min(1140px, 92%);
+      margin: 1.8rem auto 2.5rem;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modern Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--teal-900) 0%, var(--teal-800) 55%, var(--teal-700) 100%);
+      color: var(--white);
+      border-radius: 22px;
+      padding: 2.2rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.6rem;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22), transparent 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: #FDE68A;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero p {
+      color: #D8F0F0;
+      font-size: 0.98rem;
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--teal-800);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--teal-800);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Announcements */
+    .ann-card {
+      background: var(--teal-050);
+      border: 1px solid #C8E2E3;
+      border-left: 5px solid var(--teal-800);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .ann-card h4 {
+      color: var(--teal-900);
+      font-size: 1.03rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ann-media {
+      margin-top: 0.75rem;
+      max-width: 520px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ann-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      border: 1.5px solid #B7D8D9;
+    }
+
+    .ann-media video {
+      width: 100%;
+      max-height: 340px;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.95rem;
+      background: var(--white);
+      color: var(--teal-800);
+      border: 1.5px solid var(--teal-700);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .file-chip:hover {
+      background: var(--teal-800);
+      color: var(--white);
+    }
+
+    .ann-meta {
+      font-size: 0.78rem;
+      color: var(--ink-600);
+      margin-top: 0.5rem;
+    }
+
+    /* Quick Access Box */
+    .quick-access {
+      background: linear-gradient(180deg, var(--white), var(--teal-050));
+      text-align: center;
+      padding: 1.8rem;
+    }
+
+    .quick-access h3 {
+      color: var(--teal-900);
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .quick-access p {
+      color: var(--ink-600);
+      font-size: 0.92rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Forms & Tabs */
+    .form-group {
+      margin-bottom: 1.05rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+      color: var(--ink-900);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border: 1.5px solid #C6D6D8;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: var(--white);
+      color: var(--ink-900);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--teal-700);
+      box-shadow: 0 0 0 3px rgba(0, 109, 112, 0.14);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.3rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .tab-btn {
+      border: none;
+      background: var(--teal-050);
+      color: var(--ink-600);
+      padding: 0.55rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--teal-800);
+      color: var(--white);
+    }
+
+    /* Reports Grid */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .report-item {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0.24rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .badge-cat {
+      background: var(--teal-100);
+      color: var(--teal-800);
+    }
+
+    .badge-pending {
+      background: #FEF3C7;
+      color: var(--amber);
+    }
+
+    .badge-done {
+      background: #DCFCE7;
+      color: var(--success);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.8rem;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--teal-100);
+      color: var(--teal-900);
+      font-weight: 600;
+    }
+
+    /* Modal / Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 34, 35, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 3000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--white);
+      width: min(520px, 100%);
+      border-radius: 20px;
+      padding: 1.8rem;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border-top: 6px solid var(--teal-800);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .modal-x {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      color: var(--ink-900);
+      font-size: 1.3rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-x:hover {
+      background: #E2ECEC;
+    }
+
+    .welcome-photo {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2.5px solid var(--teal-800);
+      background: var(--teal-050);
+      margin-bottom: 1.1rem;
+    }
+
+    .welcome-photo img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--teal-900);
+      color: var(--white);
+      text-align: center;
+      padding: 1.4rem 5%;
+      font-size: 0.88rem;
+      border-top: 2px solid rgba(212, 175, 55, 0.4);
+    }
+
+    .footer a {
+      color: #8BE9FD;
+      text-decoration: underline;
+      font-weight: 500;
+    }
+
+    .loader {
+      text-align: center;
+      padding: 1.8rem;
+      color: var(--teal-800);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ป๊อปอัพแจ้งเตือนเมื่อทำงานเสร็จ พื้นหลังสีเขียวน้ำทะเลเข้ม -->
+  <div id="tealSuccessPopup" class="teal-toast" role="status" aria-live="polite">
+    <i class="fas fa-check-circle"></i>
+    <span id="tealSuccessMessage">ดำเนินการเสร็จเรียบร้อยแล้ว</span>
+  </div>
+
+  <!-- ป็อปอัพต้อนรับหน้าแรก -->
+  <div id="welcomePopup" class="modal-backdrop show">
+    <div class="modal-card" style="text-align: center;">
+      <button type="button" class="modal-x" id="welcomeCloseX" aria-label="ปิดป็อปอัพ">&times;</button>
+      <div class="welcome-photo">
+        <img src="https://instasize.com/api/image/4b384d636c8afadff1ca3067f17f77125c2f349349fc785553f633b1a2b713ae.png" alt="คณะกรรมการสภานักเรียนโรงเรียนสตรีสมุทรปราการ">
+      </div>
+      <h2 style="color: var(--teal-900); font-size: 1.35rem; margin-bottom: 0.4rem;">ยินดีต้อนรับเข้าสู่ระบบสภานักเรียน</h2>
+      <p style="color: var(--ink-600); font-size: 0.92rem; margin-bottom: 1.25rem;">
+        คณะกรรมการสภานักเรียนโรงเรียนสตรีสมุทรปราการ  (Streesmutprakan Student Council)<br>
+        พร้อมรับฟังทุกปัญหาและข้อเสนอแนะเพื่อพัฒนาโรงเรียนของเรา
+      </p>
+      <button type="button" id="welcomeEnterBtn" class="btn btn-teal" style="width: 100%;">
+        เข้าสู่เว็บไซต์ <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ป็อปอัพแจ้งปัญหา / ข้อเสนอแนะ -->
+  <div id="reportModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button type="button" class="modal-x" onclick="closeModal('reportModal')" aria-label="ปิด">&times;</button>
+      <h3 style="color: var(--teal-800); margin-bottom: 1rem;">
+        <i class="fas fa-bullhorn"></i> แบบฟอร์มแจ้งปัญหา / ข้อเสนอแนะ
+      </h3>
+      <form id="reportForm" onsubmit="submitReport(event)">
+        <div class="form-group">
+          <label>ชื่อ-นามสกุล ผู้แจ้ง</label>
+          <input type="text" id="repName" class="form-control" readonly style="background: #F1F5F6;">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>รหัสนักเรียน</label>
+            <input type="text" id="repStudentId" class="form-control" readonly style="background: #F1F5F6;">
+          </div>
+          <div class="form-group">
+            <label>ระดับชั้น / ห้อง</label>
+            <input type="text" id="repClass" class="form-control" readonly style="background: #F1F5F6;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>หมวดหมู่เรื่องที่แจ้ง *</label>
+          <select id="repCategory" class="form-control" required>
+            <option value="">-- เลือกหมวดหมู่ --</option>
+            <option value="อาคารสถานที่และสิ่งแวดล้อม">อาคารสถานที่และสิ่งแวดล้อม</option>
+            <option value="โสตทัศนูปกรณ์ / ห้องเรียน">โสตทัศนูปกรณ์ / ห้องเรียน</option>
+            <option value="ระเบียบวินัยและความปลอดภัย">ระเบียบวินัยและความปลอดภัย</option>
+            <option value="สวัสดิการและโภชนาการ">สวัสดิการและโภชนาการ</option>
+            <option value="ข้อเสนอแนะกิจกรรมสภานักเรียน">ข้อเสนอแนะกิจกรรมสภานักเรียน</option>
+            <option value="อื่นๆ">อื่นๆ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>สถานที่เกิดเหตุ / จุดที่พบปัญหา *</label>
+          <input type="text" id="repLocation" class="form-control" placeholder="ระบุอาคาร ชั้น ห้อง หรือบริเวณให้ชัดเจน" required>
+        </div>
+        <div class="form-group">
+          <label>รายละเอียดปัญหาหรือข้อเสนอแนะ *</label>
+          <textarea id="repDetail" class="form-control" rows="4" placeholder="อธิบายรายละเอียด สภาพปัญหา หรือแนวทางที่ต้องการให้แก้ไข" required></textarea>
+        </div>
+        <button type="submit" id="btnSubmitReport" class="btn btn-teal" style="width: 100%;">
+          <i class="fas fa-paper-plane"></i> ส่งข้อมูลแจ้งปัญหา
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge"><i class="fas fa-landmark"></i></div>
+      <div>
+        <div class="brand-title">สภานักเรียนโรงเรียนสตรีสมุทรปราการ</div>
+        <div class="brand-sub">Streesmutprakan School Student Council</div>
+      </div>
+    </div>
+    <nav class="nav-group" id="navActions"></nav>
+  </header>
+
+  <main class="container">
+    <!-- หน้าแรก -->
+    <section id="homeSection" class="section active">
+      <div class="hero">
+        <div class="hero-tag"><i class="fas fa-shield-halved"></i> ระบบรับเรื่องร้องเรียนและประชาสัมพันธ์อย่างเป็นทางการ</div>
+        <h2>ยินดีต้อนรับสู่ระบบสภานักเรียนโรงเรียนสตรีสมุทรปราการ   (Streesmutprakan School)</h2>
+        <p>ร่วมส่งเสียงสะท้อน แจ้งปัญหาภายในโรงเรียน และติดตามความคืบหน้าอย่างโปร่งใส รวดเร็ว และปลอดภัย</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-white" onclick="handleOpenReportModal()">
+            <i class="fas fa-pen-to-square"></i> แจ้งปัญหา / เสนอแนะทันที
+          </button>
+          <button type="button" class="btn btn-outline-light" onclick="navigateTo('reportsSection')">
+            <i class="fas fa-list-check"></i> ติดตามสถานะปัญหาทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-bullhorn"></i> ประกาศแจ้งเตือนจากคณะกรรมการสภานักเรียน</div>
+        </div>
+        <div id="announcementList"></div>
+      </div>
+
+      <div id="guestBox" class="card quick-access">
+        <h3>เข้าสู่ระบบเพื่อใช้งาน</h3>
+        <p>กรุณาสมัครสมาชิกและเข้าสู่ระบบก่อนจึงจะสามารถแจ้งปัญหาและติดตามรายการของตนเองได้</p>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-teal" onclick="navigateTo('studentAuthSection')">
+            <i class="fas fa-user-graduate"></i> เข้าสู่ระบบ / สมัครสมาชิก
+          </button>
+          <button type="button" class="btn btn-outline-teal" onclick="navigateTo('adminAuthSection')">
+            <i class="fas fa-user-shield"></i> เข้าสู่ระบบแอดมิน
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าสมัครสมาชิก / เข้าสู่ระบบนักเรียน -->
+    <section id="studentAuthSection" class="section">
+      <button type="button" class="btn btn-soft btn-back" onclick="navigateTo('homeSection')">
+        <i class="fas fa-arrow-left"></i> ย้อนกลับหน้าหลัก
+      </button>
+      <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+          <button type="button" class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <form id="studentLoginForm" onsubmit="loginStudent(event)">
+          <div class="form-group">
+            <label>รหัสนักเรียน</label>
+            <input type="text" id="loginStuId" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>รหัสผ่าน</label>
+            <input type="password" id="loginStuPass" class="form-control" required>
+          </div>
+          <button type="submit" id="btnStuLogin" class="btn btn-teal" style="width: 100%;">เข้าสู่ระบบ</button>
+        </form>
+
+        <form id="studentRegForm" style="display: none;" onsubmit="registerStudent(event)">
+          <div class="form-group">
+            <label>รหัสนักเรียน (เลขประจำตัว 5 หลัก)</label>
+            <input type="text" id="regStuId" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>ชื่อ - นามสกุล</label>
+            <input type="text" id="regStuName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>ระดับชั้น / ห้อง</label>
+            <input type="text" id="regStuClass" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>ตั้งรหัสผ่านสำหรับเข้าใช้งาน</label>
+            <input type="password" id="regStuPass" class="form-control" required>
+          </div>
+          <button type="submit" id="btnStuReg" class="btn btn-teal" style="width: 100%;">ลงทะเบียนเข้าสู่ระบบ</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- หน้าเข้าสู่ระบบแอดมิน / คณะกรรมการสภานักเรียน -->
+    <section id="adminAuthSection" class="section">
+      <button type="button" class="btn btn-soft btn-back" onclick="navigateTo('homeSection')">
+        <i class="fas fa-arrow-left"></i> ย้อนกลับหน้าหลัก
+      </button>
+      <div class="card" style="max-width: 480px; margin: 0 auto;">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-user-shield"></i> เข้าสู่ระบบคณะกรรมการสภานักเรียน</div>
+        </div>
+        <form onsubmit="loginAdmin(event)">
+          <div class="form-group">
+            <label>ชื่อ-นามสกุล</label>
+            <input type="text" id="adminNameInput" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>รหัสผ่าน</label>
+            <input type="password" id="adminCodeInput" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-teal" style="width: 100%;">ยืนยันตัวตนเข้าสู่ระบบแอดมิน</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- หน้ารายการแจ้งปัญหา -->
+    <section id="reportsSection" class="section">
+      <button type="button" class="btn btn-soft btn-back" onclick="navigateTo('homeSection')">
+        <i class="fas fa-arrow-left"></i> ย้อนกลับหน้าหลัก
+      </button>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-clipboard-list"></i> รายการแจ้งปัญหาและข้อเสนอแนะ</div>
+          <button type="button" class="btn btn-teal" onclick="handleOpenReportModal()">
+            <i class="fas fa-plus"></i> แจ้งปัญหาใหม่
+          </button>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="filterAllBtn" onclick="filterReports('all')">ปัญหาทั้งหมดในโรงเรียน</button>
+          <button type="button" class="tab-btn" id="filterMineBtn" onclick="filterReports('mine')">ปัญหาที่ฉันแจ้ง</button>
+        </div>
+
+        <div id="reportsContainer" class="report-grid">
+          <div class="loader"><i class="fas fa-spinner fa-spin"></i> กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้าจัดการของแอดมิน -->
+    <section id="adminDashboardSection" class="section">
+      <button type="button" class="btn btn-soft btn-back" onclick="navigateTo('homeSection')">
+        <i class="fas fa-arrow-left"></i> ย้อนกลับหน้าหลัก
+      </button>
+
+      <!-- ระบบเพิ่มแอดมิน -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-user-plus"></i> เพิ่มแอดมินเข้าสู่ระบบ</div>
+        </div>
+        <form id="addAdminForm" onsubmit="addNewAdmin(event)">
+          <div class="form-group">
+            <label>เลือกประเภทแอดมิน *</label>
+            <select id="newAdminRole" class="form-control" onchange="toggleAdminRoleFields()" required>
+              <option value="">-- เลือกประเภท --</option>
+              <option value="บุคลากรโรงเรียนสตรีสมุทรปราการ">บุคลากรโรงเรียนสตรีสมุทรปราการ</option>
+              <option value="คณะกรรมการสภานักเรียน">คณะกรรมการสภานักเรียน</option>
+            </select>
+          </div>
+
+          <div id="staffFields" style="display: none;">
+            <div class="form-group">
+              <label>ชื่อ - นามสกุล *</label>
+              <input type="text" id="staffFullName" class="form-control" placeholder="กรอกชื่อ-นามสกุล">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>สร้างรหัสผ่าน *</label>
+                <input type="password" id="staffPassword" class="form-control" placeholder="สร้างรหัสผ่าน">
+              </div>
+              <div class="form-group">
+                <label>ยืนยันรหัสผ่าน *</label>
+                <input type="password" id="staffConfirmPassword" class="form-control" placeholder="ยืนยันรหัสผ่าน">
+              </div>
+            </div>
+          </div>
+
+          <div id="councilFields" style="display: none;">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>เลขประจำตัวนักเรียน *</label>
+                <input type="text" id="councilStudentId" class="form-control" placeholder="เลขประจำตัวนักเรียน">
+              </div>
+              <div class="form-group">
+                <label>ชั้น *</label>
+                <input type="text" id="councilClassroom" class="form-control" placeholder="เช่น ม.5/1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ชื่อ - นามสกุล *</label>
+              <input type="text" id="councilFullName" class="form-control" placeholder="ชื่อ-นามสกุล">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>สร้างรหัสผ่าน *</label>
+                <input type="password" id="councilPassword" class="form-control" placeholder="สร้างรหัสผ่าน">
+              </div>
+              <div class="form-group">
+                <label>ยืนยันรหัสผ่าน *</label>
+                <input type="password" id="councilConfirmPassword" class="form-control" placeholder="ยืนยันรหัสผ่าน">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="btnAddAdmin" class="btn btn-teal">
+            <i class="fas fa-user-check"></i> บันทึกเพิ่มแอดมิน
+          </button>
+        </form>
+
+        <div style="margin-top: 1.4rem;">
+          <h4 style="color: var(--teal-800); font-size: 0.98rem;">รายชื่อแอดมินที่เพิ่มในระบบ</h4>
+          <div id="addedAdminsList"></div>
+        </div>
+      </div>
+
+      <!-- ระบบประกาศแจ้งเตือน -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-bullhorn"></i> จัดการประกาศแจ้งเตือนหน้าเว็บไซต์</div>
+        </div>
+        <form onsubmit="addAnnouncement(event)" style="margin-bottom: 1.4rem;">
+          <div class="form-group">
+            <label>หัวข้อประกาศ *</label>
+            <input type="text" id="annTitle" class="form-control" placeholder="ระบุหัวข้อประกาศ" required>
+          </div>
+          <div class="form-group">
+            <label>เนื้อหาประกาศ *</label>
+            <textarea id="annBody" class="form-control" rows="3" placeholder="รายละเอียดประกาศ..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>แนบรูปภาพ / คลิปวิดีโอ / ไฟล์ต่างๆ</label>
+            <input type="file" id="annFileInput" class="form-control" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar">
+          </div>
+          <button type="submit" id="btnAddAnn" class="btn btn-teal">
+            <i class="fas fa-plus-circle"></i> เผยแพร่ประกาศ
+          </button>
+        </form>
+
+        <h4 style="color: var(--teal-800); font-size: 0.98rem; margin-bottom: 0.75rem;">รายการประกาศปัจจุบัน</h4>
+        <div id="adminAnnouncementList"></div>
+      </div>
+
+      <!-- จัดการปัญหาที่นักเรียนแจ้ง -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><i class="fas fa-tasks"></i> จัดการปัญหาที่นักเรียนแจ้ง</div>
+          <button type="button" class="btn btn-outline-teal" onclick="fetchReports()">
+            <i class="fas fa-sync-alt"></i> รีเฟรชข้อมูล
+          </button>
+        </div>
+        <div id="adminReportsContainer" class="report-grid">
+          <div class="loader"><i class="fas fa-spinner fa-spin"></i> กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© คณะกรรมการสภานักเรียนโรงเรียนสตรีสมุทรปราการ (Streesmutprakan School)</p>
+    <p style="margin-top: 5px;">
+      เว็บไซต์โรงเรียน: <a href="https://www.streesp.ac.th/th/" target="_blank" rel="noopener noreferrer">https://www.streesp.ac.th/th/</a>
+    </p>
+  </footer>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOhNOq8a_1V2DJSXXj-aWVp-rgE-1_xTYW3Cr_TEH9yRnJs3ykhuNVf5210M-Z3CSf/exec";
+
+    const COMMITTEE_MEMBERS = {
+      "ศุภารมย์ ลีลาขจรกุล": "39523",
+      "ฉัตรวลัญชญ์ ภักดีบุรี": "39504",
+      "กมลชนก ท้าวปูตา": "39502",
+      "ปภาวิน วงศ์เพชร": "41300",
+      "ปุญญิศา สินหนัง": "41303",
+      "วณิชญา สุ่มมาตย์": "39400",
+      "จิตตราค์คนางค์ อนันตวรางกูล": "39462",
+      "ภัทรมน ไชยบุตร": "39396",
+      "ลภัสรดา สุดแสง": "39399",
+      "ธนัญญา นันทชัยโสภณ": "39124"
+    };
+
+    // ตัวช่วยเก็บข้อมูลแบบปลอดภัย ไม่ให้ error ใน iframe ของ CodePen
+    const memoryFallback = {};
+    const store = {
+      get(key) {
+        try { return localStorage.getItem(key); }
+        catch (e) { return memoryFallback[key] || null; }
+      },
+      set(key, val) {
+        try { localStorage.setItem(key, val); }
+        catch (e) { memoryFallback[key] = val; }
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); }
+        catch (e) { delete memoryFallback[key]; }
+      }
+    };
+
+    let allReports = [];
+    let currentFilter = 'all';
+    let toastTimer = null;
+
+    function showTealSuccessPopup(msg) {
+      const popup = document.getElementById('tealSuccessPopup');
+      const label = document.getElementById('tealSuccessMessage');
+      if (!popup || !label) return;
+      label.textContent = msg;
+      popup.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => popup.classList.remove('show'), 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.display = 'flex';
+        el.classList.add('show');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('show');
+        el.style.display = 'none';
+      }
+    }
+
+    function bindWelcomePopup() {
+      const welcomeEl = document.getElementById('welcomePopup');
+      if (!welcomeEl) return;
+      welcomeEl.style.display = 'flex';
+      welcomeEl.classList.add('show');
+
+      const dismiss = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        closeModal('welcomePopup');
+      };
+
+      const closeX = document.getElementById('welcomeCloseX');
+      const enterBtn = document.getElementById('welcomeEnterBtn');
+
+      if (closeX) {
+        closeX.onclick = dismiss;
+        closeX.addEventListener('touchend', dismiss, { passive: false });
+      }
+      if (enterBtn) {
+        enterBtn.onclick = dismiss;
+        enterBtn.addEventListener('touchend', dismiss, { passive: false });
+      }
+    }
+
+    function navigateTo(sectionId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(sectionId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (sectionId === 'reportsSection' || sectionId === 'adminDashboardSection') {
+        fetchReports();
+      }
+      if (sectionId === 'adminDashboardSection') {
+        loadAddedAdmins();
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('studentLoginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('studentRegForm').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabRegBtn').classList.toggle('active', !isLogin);
+    }
+
+    function getStudentSession() {
+      const raw = store.get('streesp_student');
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function getAdminSession() {
+      const raw = store.get('streesp_admin');
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function updateUIByAuthState() {
+      const student = getStudentSession();
+      const admin = getAdminSession();
+      const nav = document.getElementById('navActions');
+      const guestBox = document.getElementById('guestBox');
+
+      if (admin) {
+        if (guestBox) guestBox.style.display = 'none';
+        nav.innerHTML = `
+          <span class="user-pill"><i class="fas fa-user-shield"></i> แอดมิน: ${admin.name}</span>
+          <button type="button" class="btn btn-white" onclick="navigateTo('adminDashboardSection')">แผงควบคุมแอดมิน</button>
+          <button type="button" class="btn btn-danger" onclick="logout()">ออกจากระบบ</button>
+        `;
+      } else if (student) {
+        if (guestBox) guestBox.style.display = 'none';
+        nav.innerHTML = `
+          <span class="user-pill"><i class="fas fa-user-graduate"></i> ${student.fullName} (${student.classroom})</span>
+          <button type="button" class="btn btn-white" onclick="navigateTo('reportsSection')">รายการปัญหา</button>
+          <button type="button" class="btn btn-danger" onclick="logout()">ออกจากระบบ</button>
+        `;
+      } else {
+        if (guestBox) guestBox.style.display = 'block';
+        nav.innerHTML = `
+          <button type="button" class="btn btn-white" onclick="navigateTo('studentAuthSection')">เข้าสู่ระบบนักเรียน</button>
+          <button type="button" class="btn btn-outline-light" onclick="navigateTo('adminAuthSection')">คณะกรรมการ</button>
+        `;
+      }
+    }
+
+    function logout() {
+      store.remove('streesp_student');
+      store.remove('streesp_admin');
+      updateUIByAuthState();
+      navigateTo('homeSection');
+      showTealSuccessPopup('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    async function registerStudent(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnStuReg');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกข้อมูล...';
+
+      const payload = {
+        action: 'registerStudent',
+        studentId: document.getElementById('regStuId').value.trim(),
+        fullName: document.getElementById('regStuName').value.trim(),
+        classroom: document.getElementById('regStuClass').value.trim(),
+        password: document.getElementById('regStuPass').value.trim()
+      };
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          document.getElementById('studentRegForm').reset();
+          switchAuthTab('login');
+          showTealSuccessPopup('สมัครสมาชิกเสร็จแล้ว! สามารถเข้าสู่ระบบได้เลย');
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ Google Sheets');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ลงทะเบียนเข้าสู่ระบบ';
+      }
+    }
+
+    async function loginStudent(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnStuLogin');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบข้อมูล...';
+
+      const payload = {
+        action: 'loginStudent',
+        studentId: document.getElementById('loginStuId').value.trim(),
+        password: document.getElementById('loginStuPass').value.trim()
+      };
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          store.set('streesp_student', JSON.stringify(result.user));
+          updateUIByAuthState();
+          navigateTo('homeSection');
+          showTealSuccessPopup(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ${result.user.fullName}`);
+        } else {
+          alert(result.message);
+        }
+      } catch (err) {
+        alert('กรุณาสมัครสมาชิกเพื่อเข้าสู่ระบบ');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบ';
+      }
+    }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('adminNameInput').value.trim();
+      const codeInput = document.getElementById('adminCodeInput').value.trim();
+
+      if (COMMITTEE_MEMBERS[nameInput] && COMMITTEE_MEMBERS[nameInput] === codeInput) {
+        store.set('streesp_admin', JSON.stringify({ name: nameInput, role: 'คณะกรรมการสภานักเรียน' }));
+        document.getElementById('adminNameInput').value = '';
+        document.getElementById('adminCodeInput').value = '';
+        updateUIByAuthState();
+        navigateTo('adminDashboardSection');
+        renderAdminAnnouncements();
+        showTealSuccessPopup(`เข้าสู่ระบบแอดมินสำเร็จ: ${nameInput}`);
+        return;
+      }
+
+      const localAdmins = JSON.parse(store.get('streesp_added_admins') || '[]');
+      let found = localAdmins.find(a => a.fullName === nameInput && String(a.password) === codeInput);
+
+      if (!found && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getAdmins`);
+          const json = await res.json();
+          if (json.status === 'success' && Array.isArray(json.data)) {
+            found = json.data.find(a => a.fullName === nameInput && String(a.password) === codeInput);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      if (found) {
+        store.set('streesp_admin', JSON.stringify({ name: found.fullName, role: found.role }));
+        document.getElementById('adminNameInput').value = '';
+        document.getElementById('adminCodeInput').value = '';
+        updateUIByAuthState();
+        navigateTo('adminDashboardSection');
+        renderAdminAnnouncements();
+        showTealSuccessPopup(`เข้าสู่ระบบแอดมินสำเร็จ: ${found.fullName}`);
+      } else {
+        alert('ชื่อ-นามสกุล หรือ รหัสผ่านไม่ถูกต้อง');
+      }
+    }
+
+    function toggleAdminRoleFields() {
+      const role = document.getElementById('newAdminRole').value;
+      const isStaff = role === 'บุคลากรโรงเรียนสตรีสมุทรปราการ';
+      const isCouncil = role === 'คณะกรรมการสภานักเรียน';
+
+      document.getElementById('staffFields').style.display = isStaff ? 'block' : 'none';
+      document.getElementById('councilFields').style.display = isCouncil ? 'block' : 'none';
+
+      document.getElementById('staffFullName').required = isStaff;
+      document.getElementById('staffPassword').required = isStaff;
+      document.getElementById('staffConfirmPassword').required = isStaff;
+
+      document.getElementById('councilStudentId').required = isCouncil;
+      document.getElementById('councilClassroom').required = isCouncil;
+      document.getElementById('councilFullName').required = isCouncil;
+      document.getElementById('councilPassword').required = isCouncil;
+      document.getElementById('councilConfirmPassword').required = isCouncil;
+    }
+
+    async function addNewAdmin(e) {
+      e.preventDefault();
+      const role = document.getElementById('newAdminRole').value;
+      if (!role) return;
+
+      let adminData = null;
+
+      if (role === 'บุคลากรโรงเรียนสตรีสมุทรปราการ') {
+        const fullName = document.getElementById('staffFullName').value.trim();
+        const password = document.getElementById('staffPassword').value;
+        const confirm = document.getElementById('staffConfirmPassword').value;
+        if (password !== confirm) {
+          alert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+          return;
+        }
+        adminData = {
+          role,
+          studentId: '-',
+          fullName,
+          classroom: '-',
+          password,
+          createdAt: new Date().toLocaleString('th-TH')
+        };
+      } else {
+        const studentId = document.getElementById('councilStudentId').value.trim();
+        const classroom = document.getElementById('councilClassroom').value.trim();
+        const fullName = document.getElementById('councilFullName').value.trim();
+        const password = document.getElementById('councilPassword').value;
+        const confirm = document.getElementById('councilConfirmPassword').value;
+        if (password !== confirm) {
+          alert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+          return;
+        }
+        adminData = {
+          role,
+          studentId,
+          fullName,
+          classroom,
+          password,
+          createdAt: new Date().toLocaleString('th-TH')
+        };
+      }
+
+      const btn = document.getElementById('btnAddAdmin');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...';
+
+      try {
+        if (GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'addAdmin', ...adminData })
+          });
+        }
+        const list = JSON.parse(store.get('streesp_added_admins') || '[]');
+        list.push(adminData);
+        store.set('streesp_added_admins', JSON.stringify(list));
+
+        document.getElementById('addAdminForm').reset();
+        toggleAdminRoleFields();
+        loadAddedAdmins();
+        showTealSuccessPopup(`เพิ่มแอดมิน "${adminData.fullName}" สำเร็จแล้ว`);
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูลแอดมิน');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-user-check"></i> บันทึกเพิ่มแอดมิน';
+      }
+    }
+
+    function loadAddedAdmins() {
+      const container = document.getElementById('addedAdminsList');
+      if (!container) return;
+      const list = JSON.parse(store.get('streesp_added_admins') || '[]');
+
+      if (!list.length) {
+        container.innerHTML = '<p style="color:var(--ink-600); font-size:0.88rem; margin-top:0.4rem;">ยังไม่มีแอดมินที่เพิ่มใหม่</p>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ประเภท</th>
+                <th>เลขประจำตัว</th>
+                <th>ชื่อ - นามสกุล</th>
+                <th>ชั้น</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(a => `
+                <tr>
+                  <td>${a.role}</td>
+                  <td>${a.studentId}</td>
+                  <td>${a.fullName}</td>
+                  <td>${a.classroom}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function handleOpenReportModal() {
+      const student = getStudentSession();
+      if (!student) {
+        alert('กรุณาสมัครสมาชิกและเข้าสู่ระบบนักเรียนก่อน จึงจะสามารถแจ้งปัญหาได้');
+        navigateTo('studentAuthSection');
+        return;
+      }
+      document.getElementById('repName').value = student.fullName;
+      document.getElementById('repStudentId').value = student.studentId;
+      document.getElementById('repClass').value = student.classroom;
+      openModal('reportModal');
+    }
+
+    async function submitReport(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitReport');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังส่งข้อมูล...';
+
+      const payload = {
+        action: 'addReport',
+        studentId: document.getElementById('repStudentId').value,
+        studentName: document.getElementById('repName').value,
+        classroom: document.getElementById('repClass').value,
+        category: document.getElementById('repCategory').value,
+        location: document.getElementById('repLocation').value.trim(),
+        detail: document.getElementById('repDetail').value.trim()
+      };
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          document.getElementById('reportForm').reset();
+          closeModal('reportModal');
+          navigateTo('reportsSection');
+          showTealSuccessPopup(`ส่งเรื่องแจ้งปัญหาเสร็จแล้ว! รหัส ${result.reportId}`);
+        }
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการส่งข้อมูลไปยัง Google Sheets');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> ส่งข้อมูลแจ้งปัญหา';
+      }
+    }
+
+    async function fetchReports() {
+      if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        document.getElementById('reportsContainer').innerHTML = '<p style="color:var(--danger);">กรุณาใส่ลิงก์ Google Apps Script Web App URL ในโค้ดก่อนใช้งาน</p>';
+        return;
+      }
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getReports`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          allReports = json.data;
+          renderReports();
+          renderAdminReports();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function filterReports(type) {
+      currentFilter = type;
+      document.getElementById('filterAllBtn').classList.toggle('active', type === 'all');
+      document.getElementById('filterMineBtn').classList.toggle('active', type === 'mine');
+      renderReports();
+    }
+
+    function renderReports() {
+      const container = document.getElementById('reportsContainer');
+      const student = getStudentSession();
+      let list = allReports;
+
+      if (currentFilter === 'mine') {
+        if (!student) {
+          container.innerHTML = '<p>กรุณาเข้าสู่ระบบนักเรียนเพื่อดูรายการที่คุณแจ้ง</p>';
+          return;
+        }
+        list = allReports.filter(r => String(r.studentId) === String(student.studentId));
+      }
+
+      if (!list.length) {
+        container.innerHTML = '<p style="color:var(--ink-600);">ยังไม่มีรายการแจ้งปัญหาในหมวดนี้</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const isOwner = student && String(item.studentId) === String(student.studentId);
+        const reporterInfo = isOwner
+          ? `<span style="color:var(--teal-800); font-weight:600;"><i class="fas fa-user-check"></i> ผู้แจ้ง: ${item.studentName} (${item.classroom})</span>`
+          : `<span style="color:var(--ink-600);"><i class="fas fa-user-secret"></i> ผู้แจ้ง: ไม่เปิดเผยตัวตน</span>`;
+
+        const statusBadge = item.status === 'เสร็จสิ้นแล้ว'
+          ? `<span class="badge badge-done"><i class="fas fa-check-circle"></i> เสร็จสิ้นแล้ว</span>`
+          : `<span class="badge badge-pending"><i class="fas fa-clock"></i> ${item.status}</span>`;
+
+        return `
+          <div class="report-item">
+            <div>
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <span class="badge badge-cat">${item.category}</span>
+                ${statusBadge}
+              </div>
+              <h4 style="color:var(--teal-900); margin-bottom:5px;">สถานที่: ${item.location}</h4>
+              <p style="font-size:0.92rem;">${item.detail}</p>
+            </div>
+            <div style="font-size:0.82rem; border-top:1px solid var(--line); padding-top:8px;">
+              <div>${reporterInfo}</div>
+              <div style="color:var(--ink-600); margin-top:3px;">รหัส: ${item.id} | ${item.timestamp}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminReports() {
+      const container = document.getElementById('adminReportsContainer');
+      if (!container) return;
+
+      if (!allReports.length) {
+        container.innerHTML = '<p style="color:var(--ink-600);">ยังไม่มีรายการแจ้งปัญหา</p>';
+        return;
+      }
+
+      container.innerHTML = allReports.map(item => {
+        const isDone = item.status === 'เสร็จสิ้นแล้ว';
+        return `
+          <div class="report-item" style="border-left: 4px solid ${isDone ? 'var(--success)' : '#D97706'};">
+            <div>
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <span class="badge badge-cat">${item.category}</span>
+                <span class="badge ${isDone ? 'badge-done' : 'badge-pending'}">${item.status}</span>
+              </div>
+              <h4 style="color:var(--teal-900);">สถานที่: ${item.location}</h4>
+              <p style="font-size:0.9rem; margin:6px 0 10px;">${item.detail}</p>
+              <div style="font-size:0.82rem; background:var(--teal-050); padding:8px; border-radius:8px; margin-bottom:10px;">
+                <strong>ผู้แจ้ง:</strong> ${item.studentName} (${item.classroom}) | รหัส: ${item.studentId}<br>
+                <strong>เวลา:</strong> ${item.timestamp}
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${!isDone ? `<button type="button" class="btn btn-success" style="font-size:0.8rem; padding:0.42rem 0.8rem;" onclick="markReportDone('${item.id}')"><i class="fas fa-check"></i> เสร็จสิ้น</button>` : ''}
+              <button type="button" class="btn btn-danger" style="font-size:0.8rem; padding:0.42rem 0.8rem;" onclick="deleteReport('${item.id}')"><i class="fas fa-trash"></i> ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function markReportDone(reportId) {
+      if (!confirm('ยืนยันว่าดำเนินการแก้ไขปัญหานี้เสร็จสิ้นแล้ว?')) return;
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'completeReport', reportId })
+      });
+      await fetchReports();
+      showTealSuccessPopup('อัปเดตสถานะปัญหาเป็นเสร็จสิ้นแล้ว');
+    }
+
+    async function deleteReport(reportId) {
+      if (!confirm('ต้องการลบรายการปัญหานี้ออกจากระบบและ Google Sheets ถาวรหรือไม่?')) return;
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteReport', reportId })
+      });
+      await fetchReports();
+      showTealSuccessPopup('ลบรายการปัญหาเสร็จเรียบร้อยแล้ว');
+    }
+
+    function initAnnouncements() {
+      if (!store.get('streesp_announcements')) {
+        const initial = [{
+          id: 1,
+          title: "เปิดใช้งานระบบรับแจ้งปัญหาและข้อเสนอแนะออนไลน์",
+          body: "นักเรียนโรงเรียนสตรีสมุทรปราการสามารถสมัครสมาชิกและแจ้งปัญหาต่างๆ ภายในโรงเรียนได้ตลอด 24 ชั่วโมง",
+          attachment: null,
+          date: new Date().toLocaleDateString('th-TH')
+        }];
+        store.set('streesp_announcements', JSON.stringify(initial));
+      }
+      renderAnnouncements();
+      renderAdminAnnouncements();
+    }
+
+    function renderAttachmentHTML(att) {
+      if (!att) return '';
+      if (att.mimeType && att.mimeType.startsWith('image/')) {
+        return `<div class="ann-media"><img src="${att.src}" alt="${att.fileName}"></div>`;
+      }
+      if (att.mimeType && att.mimeType.startsWith('video/')) {
+        return `<div class="ann-media"><video controls src="${att.src}"></video></div>`;
+      }
+      return `
+        <div>
+          <a href="${att.viewUrl || att.src}" target="_blank" rel="noopener noreferrer" class="file-chip">
+            <i class="fas fa-paperclip"></i> เปิดดู / ดาวน์โหลดไฟล์แนบ: ${att.fileName}
+          </a>
+        </div>
+      `;
+    }
+
+    function renderAnnouncements() {
+      const list = JSON.parse(store.get('streesp_announcements') || '[]');
+      const container = document.getElementById('announcementList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color:var(--ink-600);">ยังไม่มีประกาศแจ้งเตือนในขณะนี้</p>';
+        return;
+      }
+      container.innerHTML = list.map(ann => `
+        <div class="ann-card">
+          <div style="width:100%;">
+            <h4><i class="fas fa-bullhorn" style="color:var(--teal-800);"></i> ${ann.title}</h4>
+            <p style="font-size:0.93rem; white-space:pre-line;">${ann.body}</p>
+            ${renderAttachmentHTML(ann.attachment)}
+            <div class="ann-meta">ประกาศเมื่อ: ${ann.date}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminAnnouncements() {
+      const list = JSON.parse(store.get('streesp_announcements') || '[]');
+      const container = document.getElementById('adminAnnouncementList');
+      if (!container) return;
+
+      container.innerHTML = list.map(ann => `
+        <div class="ann-card">
+          <div style="width:100%;">
+            <h4>${ann.title}</h4>
+            <p style="font-size:0.9rem; white-space:pre-line;">${ann.body}</p>
+            ${renderAttachmentHTML(ann.attachment)}
+            <div class="ann-meta">${ann.date}</div>
+          </div>
+          <button type="button" class="btn btn-danger" style="padding:0.42rem 0.8rem; font-size:0.8rem;" onclick="deleteAnnouncement(${ann.id})">
+            <i class="fas fa-trash"></i> ลบ
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addAnnouncement(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddAnn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังเผยแพร่...';
+
+      const title = document.getElementById('annTitle').value.trim();
+      const body = document.getElementById('annBody').value.trim();
+      const fileInput = document.getElementById('annFileInput');
+      let attachment = null;
+
+      try {
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          if (GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+            const base64Data = await readFileAsBase64(file);
+            const uploadRes = await fetch(GOOGLE_SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'uploadAnnouncementFile',
+                fileName: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                base64Data
+              })
+            });
+            const up = await uploadRes.json();
+            if (up.status === 'success') {
+              attachment = {
+                fileName: up.fileName,
+                mimeType: up.mimeType,
+                src: up.mimeType.startsWith('image/') ? up.directUrl : up.streamUrl,
+                viewUrl: up.viewUrl
+              };
+            }
+          } else {
+            attachment = {
+              fileName: file.name,
+              mimeType: file.type,
+              src: URL.createObjectURL(file),
+              viewUrl: URL.createObjectURL(file)
+            };
+          }
+        }
+
+        const list = JSON.parse(store.get('streesp_announcements') || '[]');
+        list.unshift({
+          id: Date.now(),
+          title,
+          body,
+          attachment,
+          date: new Date().toLocaleString('th-TH')
+        });
+
+        store.set('streesp_announcements', JSON.stringify(list));
+        document.getElementById('annTitle').value = '';
+        document.getElementById('annBody').value = '';
+        fileInput.value = '';
+        renderAnnouncements();
+        renderAdminAnnouncements();
+        showTealSuccessPopup('เผยแพร่ประกาศแจ้งเตือนเสร็จเรียบร้อยแล้ว');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการแนบไฟล์หรือเผยแพร่ประกาศ');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-plus-circle"></i> เผยแพร่ประกาศ';
+      }
+    }
+
+    function deleteAnnouncement(id) {
+      if (!confirm('ต้องการลบประกาศนี้หรือไม่?')) return;
+      let list = JSON.parse(store.get('streesp_announcements') || '[]');
+      list = list.filter(a => a.id !== id);
+      store.set('streesp_announcements', JSON.stringify(list));
+      renderAnnouncements();
+      renderAdminAnnouncements();
+      showTealSuccessPopup('ลบประกาศเสร็จเรียบร้อยแล้ว');
+    }
+
+    function initApp() {
+      bindWelcomePopup();
+      initAnnouncements();
+      updateUIByAuthState();
+      loadAddedAdmins();
+      fetchReports();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
